@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sorikano-inspired invoice risk simulation</title>
+<style>
+:root{--ink:#172c34;--muted:#536872;--line:#dae4e6;--teal:#157f77;--gold:#d79a36;--paper:#f3f7f7}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:42px 24px 64px} h1{margin:5px 0 8px;max-width:800px;font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-1.5px} h2{margin:0 0 12px;font-size:22px}
+.eyebrow{color:var(--teal);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700} .sub{color:var(--muted);max-width:850px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px;margin:28px 0} .stat,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:20px}
+.stat small{color:var(--muted);font-weight:600} .stat strong{display:block;font-size:29px;margin:6px 0;font-variant-numeric:tabular-nums} .stat span{font-size:13px;color:var(--muted)} .panel{margin:16px 0}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:5px 0 14px;color:var(--muted)} .dot{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
+.review{background:var(--teal)} .missed{background:var(--gold)} .chartrow{display:grid;grid-template-columns:minmax(115px,175px) minmax(50px,1fr) 82px;gap:12px;align-items:center;padding:9px 8px;border-radius:5px} .chosen{background:#e6f3f1}
+.track{height:16px;display:flex;background:#edf1f2;border-radius:3px;overflow:hidden} .chartrow strong{text-align:right;font-size:13px}
+.tablewrap{overflow-x:auto} table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px} th,td{padding:11px;text-align:right;border-bottom:1px solid var(--line)} th:first-child{text-align:left} thead th{color:var(--muted);font-weight:600} dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:0} dl div{border-bottom:1px solid var(--line);padding:7px 0} dt{color:var(--muted);font-size:13px} dd{margin:2px 0 0;font-weight:700}
+.note{font-size:13px;color:var(--muted)} @media(max-width:500px){main{padding:24px 12px}.panel{padding:14px}.chartrow{grid-template-columns:105px 1fr 66px;gap:5px;font-size:12px}}
+</style></head><body><main>
+<header><div class="eyebrow">Research prototype · Monte Carlo</div><h1>Invoice reconciliation risk</h1><p class="sub">Sorikano-inspired evaluation of random review, full review, workload-matched risk ranking and threshold triage with synthetic invoice/PO pairs. 1,000 independent batches of 500 invoices each · random seed 42.</p></header>
+<div class="grid">
+<div class="stat"><small>Mean total modeled cost</small><strong>$1,312</strong><span>vs. $4,227 random review, per batch</span></div>
+<div class="stat"><small>Mean paired modeled savings</small><strong>$2,915</strong><span>95% Monte Carlo mean CI: $2,844 to $2,986</span></div>
+<div class="stat"><small>Matched-policy workload</small><strong>99.9</strong><span>mean reviews vs. 99.9 random review</span></div>
+<div class="stat"><small>95th percentile missed overpayment</small><strong>$1,794</strong><span>vs. $5,806 random review</span></div></div>
+<section class="panel"><h2>Cost vs. review policy</h2><p class="note">Mean dollars per simulated batch. Risk-ranked review uses exactly the same number of reviews as random review in every batch. Lower thresholds review more invoices.</p>
+<div class="legend"><span><i class="dot review"></i>Review cost</span><span><i class="dot missed"></i>Missed overpayment</span></div>
+<div class="chartrow"><span>Random review</span>
+          <div class="track" role="img" aria-label="Review cost $599, missed overpayment $3,628">
+           <div class="review" style="width:14.179672%"></div><div class="missed" style="width:85.820328%"></div>
+          </div><strong>$4,227</strong></div><div class="chartrow"><span>Full review</span>
+          <div class="track" role="img" aria-label="Review cost $3,000, missed overpayment $430">
+           <div class="review" style="width:70.967199%"></div><div class="missed" style="width:10.180899%"></div>
+          </div><strong>$3,430</strong></div><div class="chartrow chosen"><span>Risk-ranked, matched</span>
+          <div class="track" role="img" aria-label="Review cost $599, missed overpayment $713">
+           <div class="review" style="width:14.179672%"></div><div class="missed" style="width:16.857211%"></div>
+          </div><strong>$1,312</strong></div><div class="chartrow"><span>Risk score ≥ 0.35</span>
+          <div class="track" role="img" aria-label="Review cost $1,056, missed overpayment $521">
+           <div class="review" style="width:24.984570%"></div><div class="missed" style="width:12.322058%"></div>
+          </div><strong>$1,577</strong></div><div class="chartrow"><span>Risk score ≥ 0.45</span>
+          <div class="track" role="img" aria-label="Review cost $607, missed overpayment $702">
+           <div class="review" style="width:14.357090%"></div><div class="missed" style="width:16.614804%"></div>
+          </div><strong>$1,309</strong></div><div class="chartrow"><span>Risk score ≥ 0.55</span>
+          <div class="track" role="img" aria-label="Review cost $323, missed overpayment $1,083">
+           <div class="review" style="width:7.651116%"></div><div class="missed" style="width:25.615817%"></div>
+          </div><strong>$1,406</strong></div><div class="chartrow chosen"><span>Risk score ≥ 0.65</span>
+          <div class="track" role="img" aria-label="Review cost $166, missed overpayment $1,707">
+           <div class="review" style="width:3.922073%"></div><div class="missed" style="width:40.387839%"></div>
+          </div><strong>$1,873</strong></div><div class="chartrow"><span>Risk score ≥ 0.75</span>
+          <div class="track" role="img" aria-label="Review cost $83, missed overpayment $2,578">
+           <div class="review" style="width:1.966075%"></div><div class="missed" style="width:60.986671%"></div>
+          </div><strong>$2,661</strong></div><div class="chartrow"><span>Risk score ≥ 0.85</span>
+          <div class="track" role="img" aria-label="Review cost $35, missed overpayment $3,571">
+           <div class="review" style="width:0.822084%"></div><div class="missed" style="width:84.469508%"></div>
+          </div><strong>$3,606</strong></div></section>
+<section class="panel"><h2>Risk and workload trade-offs</h2><div class="tablewrap"><table><thead><tr><th scope="col">Policy</th><th>Reviews</th><th>Issue recall</th><th>Clean review rate</th><th>Mean missed</th><th>P95 missed</th><th>Missed &gt; $1,000</th><th>Mean total</th></tr></thead><tbody><tr><th scope="row">Random review</th>
+          <td>99.9</td><td>18.4%</td>
+          <td>20.0%</td><td>$3,628</td>
+          <td>$5,806</td><td>99.8%</td>
+          <td>$4,227</td></tr><tr><th scope="row">Full review</th>
+          <td>500.0</td><td>89.9%</td>
+          <td>100.0%</td><td>$430</td>
+          <td>$1,211</td><td>7.9%</td>
+          <td>$3,430</td></tr><tr class="chosen"><th scope="row">Risk-ranked, matched</th>
+          <td>99.9</td><td>83.4%</td>
+          <td>16.1%</td><td>$713</td>
+          <td>$1,794</td><td>23.6%</td>
+          <td>$1,312</td></tr><tr><th scope="row">Risk score ≥ 0.35</th>
+          <td>176.0</td><td>87.9%</td>
+          <td>31.9%</td><td>$521</td>
+          <td>$1,425</td><td>12.3%</td>
+          <td>$1,577</td></tr><tr><th scope="row">Risk score ≥ 0.45</th>
+          <td>101.2</td><td>83.7%</td>
+          <td>16.4%</td><td>$702</td>
+          <td>$1,776</td><td>22.6%</td>
+          <td>$1,309</td></tr><tr><th scope="row">Risk score ≥ 0.55</th>
+          <td>53.9</td><td>74.9%</td>
+          <td>6.9%</td><td>$1,083</td>
+          <td>$2,284</td><td>48.1%</td>
+          <td>$1,406</td></tr><tr class="chosen"><th scope="row">Risk score ≥ 0.65</th>
+          <td>27.6</td><td>61.1%</td>
+          <td>2.2%</td><td>$1,707</td>
+          <td>$3,273</td><td>81.3%</td>
+          <td>$1,873</td></tr><tr><th scope="row">Risk score ≥ 0.75</th>
+          <td>13.9</td><td>41.7%</td>
+          <td>0.5%</td><td>$2,578</td>
+          <td>$4,397</td><td>97.5%</td>
+          <td>$2,661</td></tr><tr><th scope="row">Risk score ≥ 0.85</th>
+          <td>5.8</td><td>19.9%</td>
+          <td>0.0%</td><td>$3,571</td>
+          <td>$5,763</td><td>99.9%</td>
+          <td>$3,606</td></tr></tbody></table></div>
+<p class="note">Recall includes errors found and prevented by a reviewer. P95 describes the distribution across batches, not a confidence interval.</p></section>
+<section class="panel"><h2>Model assumptions</h2><dl><div><dt>Overpayment prevalence</dt><dd>5.0%</dd></div><div><dt>Random review probability</dt><dd>20.0%</dd></div><div><dt>Reviewer detection probability</dt><dd>90.0%</dd></div><div><dt>Cost per review</dt><dd>$6</dd></div><div><dt>Median PO amount</dt><dd>$800</dd></div><div><dt>Lognormal spread (σ)</dt><dd>0.85</dd></div><div><dt>Risk-score separation (shape)</dt><dd>5.0</dd></div><div><dt>Highlighted cutoff</dt><dd>0.65</dd></div><div><dt>Missed overpayment limit</dt><dd>$1,000</dd></div></dl>
+<p class="note">PO amounts are lognormal. Overpayment fraction is triangular (1%, 10% mode, 35% maximum). Risk scores are synthetic Beta(5,2) for overpayments and Beta(2,5) for clean invoices. All policies receive identical batches and potential reviewer outcomes. The ranked policy uses the random baseline’s review count as a fixed batch budget. Review costs plus unprevented overpayments define modeled cost.</p>
+<p class="note"><strong>Limitations:</strong> This is an independent synthetic experiment, not a measurement of Sorikano accuracy, customer savings or real-world impact. It excludes software fees, delays, vendor correlations, underpayments and nonfinancial mismatches. Score distributions and input assumptions are hypothetical.</p></section>
+</main></body></html>
