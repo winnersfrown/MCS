@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice risk lab · MCS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#17233d;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#13203a;color:white}
+nav,main{max-width:1250px;margin:auto;padding:0 4%}
+nav,.line,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{height:66px;font-size:14px}
+nav b{font-size:18px;letter-spacing:-.4px}
+nav span{color:#c3cde2}
+.mark{display:inline-flex;align-items:end;gap:3px;margin-right:10px}
+.mark i{background:#63dfc3;width:5px;height:11px;border-radius:1px}
+.mark i:nth-child(2){height:20px}.mark i:last-child{height:15px}
+main{padding-block:32px}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,36px);letter-spacing:-1.2px}h2{font-size:18px;letter-spacing:-.4px}
+p,small,#status{color:#58647b;font-size:13px}
+.layout{display:grid;grid-template-columns:278px minmax(0,1fr);gap:22px;margin-top:24px;align-items:start}
+section,form,article{background:white;border:1px solid #dfe4ed;border-radius:14px;padding:22px}
+section{margin-top:18px}fieldset{margin:0;padding:0;border:0;min-width:0}
+button{background:none;border:0;color:#314cc0;font:inherit;font-weight:600;cursor:pointer;padding:4px;font-size:13px}
+button:disabled{opacity:.55;cursor:wait}
+label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px;font-weight:550;margin-top:23px}
+output{color:#344fbc;background:#eff2ff;padding:3px 8px;border-radius:6px}
+input{width:100%;accent-color:#425dd2;margin:12px 0 0;cursor:pointer}
+#run{width:100%;background:#354fc5;color:white;border-radius:9px;padding:13px;margin:25px 0 10px;font-size:15px}
+#status{min-height:38px}hr{border:0;border-top:1px solid #e6e9f0;margin:14px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+article{padding:18px}article:first-child{background:#192e53;color:white;border-color:#192e53}article:first-child small{color:#dae4ff}
+strong{display:block;font-size:clamp(23px,2.5vw,32px);letter-spacing:-1px;margin:6px 0}
+.legend{justify-content:start;flex-wrap:wrap;margin:18px 0;font-size:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.labor{background:#4661d2}.loss{background:#eca858}
+.bar{display:grid;grid-template-columns:118px 1fr 75px;gap:10px;align-items:center;font-size:13px;margin:14px 0}
+.bar b{text-align:right}.track{display:flex;background:#f3f5f9;border-radius:4px;height:18px;overflow:hidden}
+.bar:nth-child(4){padding-top:14px;border-top:1px solid #e6e9f0}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap;margin:12px 0}
+td,th{padding:10px 7px;text-align:right;border-bottom:1px solid #edf0f5}th:first-child{text-align:left}thead{color:#58647b}tbody tr:nth-child(2){background:#edf6f6}
+details{margin-top:18px;color:#56637b;font-size:13px}summary{cursor:pointer;font-weight:600}details p{margin-top:8px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}}
+@media(max-width:620px){.cards,.controls{grid-template-columns:1fr}.bar{grid-template-columns:96px 1fr 66px;font-size:12px;gap:6px}section,article{padding:15px}.line{flex-wrap:wrap}nav span{font-size:12px}main{padding-block:20px}}
+</style>
+<header><nav><b><span class="mark"><i></i><i></i><i></i></span>MCS / Invoice risk lab</b><span>Synthetic data</span></nav></header>
+<main>
+<div class="line"><h1>Invoice review simulator</h1><button id="save">Download results ↓</button></div>
+<p id="caption"></p>
+<div class="layout">
+<form id="settings"><fieldset id="fields">
+<div class="line"><h2>Assumptions</h2><button type="button" id="defaults">Reset</button></div>
+<div class="controls">
+<div><label for="rate">Discrepancy rate <output id="rateVal"></output></label><input type="range" id="rate" min="0" max="100" step=".5" value="5"></div>
+<div><label for="cost">Cost per review <output id="costVal"></output></label><input type="range" id="cost" min="0" max="100" step=".5" value="6"></div>
+<div><label for="shape">Risk score strength <output id="shapeVal"></output></label><input type="range" id="shape" min="2" max="10" step=".5" value="5"><p>At 2, scores carry no signal. Higher values separate overpayments from clean invoices more clearly.</p></div>
+<div><label for="trials">Simulation trials <output id="trialsVal"></output></label><input type="range" id="trials" min="100" max="5000" step="100" value="1000"></div>
+</div>
+<button id="run">Run simulation →</button></fieldset>
+<div id="status" role="status"></div><hr>
+<p>500 invoices per trial · Seed 42<br>20% random review probability<br>90% reviewer detection probability</p>
+</form>
+<div style="min-width:0">
+<div class="cards" id="metrics"></div>
+<section><h2>Average cost per 500 invoices</h2>
+<p>Risk ranking uses the same review count as random selection in every trial.</p>
+<div class="legend"><span><i class="labor"></i>Review labor</span><span><i class="loss"></i>Missed overpayments</span></div>
+<div id="bars"></div></section>
+<section><h2>Review workload and exposure</h2>
+<div class="scroll"><table><thead><tr><th>Policy</th><th>Avg. reviews</th><th>Detected</th><th>Avg. missed</th><th>P95 missed</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Detected is the share of overpayments caught. P95 shows the missed amount at the 95th percentile across batches.</p></section>
+<details><summary>How the model works</summary><p>Inspired by Sorikano’s invoice and purchase order workflow. All outcomes depend on hypothetical assumptions. Actual Sorikano performance has not been measured here.</p>
+<p>Scores follow Beta(s, 2) for discrepancies and Beta(2, s) for clean invoices, where s is score strength. A cutoff reviews all scores at or above it. Purchase order amounts are lognormal with an $800 median and log-scale spread of 0.85. Overpayments range from 1% to 35% with a 10% mode.</p>
+<p>Paired savings subtract ranked cost from random cost in each trial. The approximate 95% confidence interval describes sampling error in the mean under these assumptions.</p></details>
+</div></div></main>
+<script>
+const sample = __SAMPLE__;
+const el = id => document.getElementById(id);
+const usd = n => n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const count = n => n.toLocaleString('en-US');
+let current;
+function inputs(){
+  return {discrepancy_rate:el('rate').value/100,review_cost:+el('cost').value,
+          score_shape:+el('shape').value,trials:+el('trials').value};
+}
+function refresh(){
+  const v=inputs();
+  el('rateVal').value=el('rate').value+'%';
+  el('costVal').value='$'+v.review_cost.toFixed(2);
+  el('shapeVal').value=v.score_shape;
+  el('trialsVal').value=count(v.trials);
+  el('status').textContent=Object.keys(v).some(k=>v[k]!==current.assumptions[k])
+    ? 'Inputs changed. Run to update the displayed results.' : 'Results match the current inputs.';
+}
+function display(data){
+  current=data;
+  const a=data.assumptions;
+  el('caption').textContent=count(a.trials)+' trials · '+count(a.invoices*a.trials)+' synthetic invoices · '+(a.discrepancy_rate*100).toFixed(1)+'% discrepancy rate · $'+a.review_cost.toFixed(2)+' per review · Score strength '+a.score_shape;
+  const ordered=['random','rank','full','risk'].flatMap(m=>data.policies.filter(p=>p.mode===m));
+  const [base,rank]=ordered;
+  const savings=rank.paired_savings_vs_random;
+  const card=(name,value,detail)=>'<article><small>'+name+'</small><strong>'+value+'</strong><small>'+detail+'</small></article>';
+  el('metrics').innerHTML=card('Mean paired savings',usd(savings.mean),'95% CI '+usd(savings.ci95_low)+' to '+usd(savings.ci95_high))
+    +card('Total cost with ranking',usd(rank.mean_total_cost),usd(base.mean_total_cost)+' with random review')
+    +card('Reviews per batch',rank.mean_reviews.toFixed(1),'Same workload for both');
+  const name=p=>({random:'Random',rank:'Risk ranked',full:'Full review',risk:'Cutoff ≥ '+p.threshold})[p.mode];
+  const max=Math.max(1,...ordered.map(p=>p.mean_total_cost));
+  el('bars').innerHTML=ordered.map(p=>`<div class="bar"><span>${name(p)}</span><div class="track">
+    <div class="labor" title="Review labor ${usd(p.mean_review_cost)}" style="width:${100*p.mean_review_cost/max}%"></div>
+    <div class="loss" title="Missed ${usd(p.mean_missed_overpayment)}" style="width:${100*p.mean_missed_overpayment/max}%"></div>
+    </div><b>${usd(p.mean_total_cost)}</b></div>`).join('');
+  el('rows').innerHTML=ordered.map(p=>`<tr><th scope="row">${name(p)}</th><td>${p.mean_reviews.toFixed(1)}</td>
+    <td>${p.issue_recall===null?'N/A':(100*p.issue_recall).toFixed(1)+'%'}</td>
+    <td>${usd(p.mean_missed_overpayment)}</td><td>${usd(p.p95_missed_overpayment)}</td></tr>`).join('');
+  refresh();
+}
+el('settings').oninput=refresh;
+el('defaults').onclick=()=>{el('settings').reset();display(sample)};
+el('settings').onsubmit=async event=>{
+  event.preventDefault();
+  const values=inputs();
+  el('fields').disabled=true;
+  el('status').textContent='Running trials… Previous results remain visible.';
+  try{
+    const response=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
+    const result=await response.json();
+    if(!response.ok) throw Error(result.error);
+    display(result);
+  }catch(error){el('status').textContent='Run failed. Check the local Python server and try again. Previous results retained.'}
+  finally{el('fields').disabled=false}
+};
+el('save').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));
+  link.download='invoice-risk-results.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+display(sample);
+</script></html>

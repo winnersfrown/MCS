@@ -8,6 +8,20 @@ A reproducible Python Monte Carlo research prototype inspired by **Sorikano**, a
 
 Can a hypothetical risk score help an accounts-payable team identify more overpayments than random invoice review at the **same review workload**? How sensitive is the result to the quality of that score?
 
+## Launch the interactive dashboard
+
+With Python 3.10 or newer, run these commands from the downloaded project folder.
+
+```bash
+python dashboard.py
+```
+
+Open [the local dashboard](http://127.0.0.1:8765/) and leave the terminal running. On Windows, use `py dashboard.py` if needed. Press Ctrl+C to stop the server.
+
+Adjust the discrepancy rate, review cost, score strength and trial count, then select **Run simulation**. The dashboard uses the same Python engine as the CLI. The initial view and **Reset** use the saved default run. **Download results** saves the displayed assumptions and policy statistics as JSON.
+
+Try score strength 2 and then 5 with the same review budget. Compare the paired savings and confidence intervals. Score strength controls a hypothetical distribution, so it has no direct interpretation as an accuracy percentage. The dashboard accepts 100–5,000 trials of 500 invoices each. Larger runs may take several seconds. The server runs locally and requires no external services.
+
 ## Reproduce the experiment
 
 Requires Python 3.10+; no third-party dependencies.
