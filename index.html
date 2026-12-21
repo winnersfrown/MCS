@@ -48,6 +48,44 @@ article small{display:block}
 .bar{grid-template-columns:120px 1fr 80px}
 input{height:22px}
 @media(max-width:620px){.bar{grid-template-columns:96px 1fr 69px}.cards{grid-template-columns:1fr 1fr}.cards article:first-child{grid-column:span 2}article small{font-size:13px}article{padding:12px}nav b{font-size:16px}}
+.switcher{display:flex;gap:3px;flex-wrap:wrap;margin-top:18px;border-bottom:1px solid #cdd6e5}
+.switcher button{padding:10px 11px;color:#4a5b77;border-bottom:3px solid transparent}
+.switcher [aria-pressed=true]{border-color:#354fc5;color:#293fc0}
+.switcher button:hover{background:#e4eafa}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:20px 0}
+.tiles div{background:#f2f6fc;padding:14px;border-radius:9px}
+.tiles strong{font-size:clamp(19px,2vw,25px);letter-spacing:-.5px;overflow-wrap:anywhere}
+.view h2+p,.foot{margin-top:8px}
+.insight{border-left:3px solid #168674;background:#edf8f5;color:#1b4947;padding:14px;margin:16px 0;font-size:15px;border-radius:0 8px 8px 0}
+#heat{display:grid;grid-template-columns:1.1fr repeat(5,1fr);gap:5px;align-items:stretch;font-size:14px}
+#heat>*{display:grid;place-items:center}
+#heat button{padding:17px 0;border-radius:6px;font-variant-numeric:tabular-nums}
+#heat [aria-pressed=true],#heat button:hover{outline:2px solid #162c57;outline-offset:1px}
+.axis{text-align:center;margin:20px 0 8px;padding-left:16%;font-size:14px;font-weight:600}
+.scale{display:flex;gap:10px;align-items:center;margin:17px 0;color:#445570;font-size:13px}
+.scale i{height:8px;border-radius:4px;flex:1;background:linear-gradient(90deg,#f2b594,#f2f5fa 20%,#83d1c1,#076054)}
+.action{background:#354fc5;color:white;padding:10px 14px;border-radius:8px}
+#comparison label,#fees label{flex-wrap:wrap;gap:12px}
+select,#fee{border:1px solid #b8c5da;background:white;border-radius:7px;font:inherit;color:#142848;padding:9px 12px;max-width:100%}
+#fee{width:155px;height:auto;margin:0;cursor:text}
+#hist{padding:14px 0 0 44px;position:relative;margin:22px 0 16px;font-size:12px;color:#445570}
+#plot{display:flex;align-items:end;gap:1%;height:210px;border-bottom:1px solid #9aabc1;background:repeating-linear-gradient(to top,#dbe4f0 0 1px,transparent 1px 25%)}
+.tick{position:absolute;left:0;transform:translateY(-50%);width:38px;text-align:right}
+.pair{height:100%;flex:1;display:flex;align-items:end;justify-content:center;gap:2px}
+.pair i{display:block;width:44%;border-radius:3px 3px 0 0}
+.ref{background:#8194c2}.focus{background:#098675}
+.xticks{display:flex;justify-content:space-between;margin-top:6px}
+#ledger .line{border-bottom:1px solid #e6e9f0;padding:10px 0;font-size:14px}
+#ledger{margin-bottom:16px}
+#overview tbody tr:nth-child(3){background:#ecf8f3}
+#benchmark tbody tr:nth-child(2),#loss tbody tr:nth-child(2){background:none}
+.bar:nth-child(4){border:0;padding:0}
+.bar:nth-child(5){padding-top:14px;border-top:1px solid #e6e9f0}
+.bar{grid-template-columns:132px 1fr minmax(70px,auto)}
+@media(max-width:620px){.bar{grid-template-columns:102px 1fr minmax(60px,auto);font-size:12px}
+.switcher button{font-size:13px;padding:8px 6px}#heat{font-size:12px;gap:4px}#heat button{font-size:12px}
+#hist{font-size:11px}.tiles{grid-template-columns:1fr 1fr}.tiles div{padding:9px}.tiles small{font-size:12px}
+.xticks span:nth-child(even){display:none}#heat>*{min-width:0}.tiles div:last-child:nth-child(odd){grid-column:span 2}}
 </style>
 <header><nav><b><span class="mark"><i></i><i></i><i></i></span>MCS / Invoice risk lab</b><span><a href="https://github.com/winnersfrown/MCS" style="color:inherit">GitHub</a></span></nav></header>
 <main>
@@ -57,7 +95,7 @@ input{height:22px}
 <form id="settings"><fieldset id="fields">
 <div class="line"><h2>Assumptions</h2><button type="button" id="defaults">Reset</button></div>
 <div class="controls">
-<div><label for="rate">Discrepancy rate <output id="rateVal"></output></label><input type="range" id="rate" min="0" max="100" step=".5" value="5"></div>
+<div><label for="rate">Overpayment rate <output id="rateVal"></output></label><input type="range" id="rate" min="0" max="100" step=".5" value="5"></div>
 <div><label for="cost">Cost per review <output id="costVal"></output></label><input type="range" id="cost" min="0" max="100" step=".5" value="6"></div>
 <div><label for="shape">Risk score strength <output id="shapeVal"></output></label><input type="range" id="shape" min="2" max="10" step=".5" value="5"><p>At 2, scores carry no signal. Higher values separate overpayments from clean invoices more clearly.</p></div>
 <div><label for="trials">Simulation trials <output id="trialsVal"></output></label><input type="range" id="trials" min="100" max="5000" step="100" value="1000"></div>
@@ -68,226 +106,69 @@ input{height:22px}
 </form>
 <div style="min-width:0">
 <div class="cards" id="metrics"></div>
+<div class="switcher" aria-label="Analysis views" role="group">
+<button data-view="overview" aria-pressed="true">Overview</button>
+<button data-view="benchmark" aria-pressed="false">Sorikano benchmark</button>
+<button data-view="sensitivity" aria-pressed="false">Sensitivity</button>
+<button data-view="loss" aria-pressed="false">Loss distribution</button>
+<button data-view="fees" aria-pressed="false">Break-even</button>
+</div>
+<div id="benchmark" class="view" hidden>
+<section>
+<h2>Sorikano matching test</h2>
+<p>This test compared Sorikano’s discrepancy flags with labels assigned before running the matcher on 400 fictional invoice and purchase order pairs.</p>
+<div class="tiles" id="testStats"></div>
+<p class="insight" id="meaning"></p>
+<div class="scroll"><table><thead><tr><th>Test case</th><th>Pairs</th><th>Flagged</th><th>Overpayments</th></tr></thead><tbody id="cases"></tbody></table></div>
+<p>Each pair uses clean structured fields and at most one monetary change. This limited test excludes OCR errors, real supplier documents and production workflows. <a href="https://github.com/winnersfrown/MCS/blob/main/research/observations.csv">View all 400 results</a></p>
+</section>
+<section><h2>Review every flagged invoice</h2>
+<p id="flagModel"></p><div class="tiles" id="flagMetrics"></div>
+<p>The simulator samples flags using the test rates. Reviewers catch 90% of reviewed overpayments on average. The flag rates stay fixed when score strength changes.</p>
+</section></div>
+<div id="sensitivity" class="view" hidden><section>
+<h2>How score quality changes savings</h2>
+<p id="gridNote"></p>
+<div class="axis">Overpayment rate</div>
+<div id="heat"></div>
+<div class="scale"><span>Higher cost</span><i></i><span>Greater savings</span></div>
+<div class="insight" id="cellInfo" aria-live="polite"></div>
+<button type="button" class="action" id="apply">Run selected scenario</button>
+<p class="foot">Each cell uses 300 precomputed trials at seed 42. Select a cell to inspect its paired savings, then run it at your chosen trial count. The grid compares risk ranking against random review with identical review counts.</p>
+</section></div>
+<div id="comparison" hidden><label for="policy">Compare with random review <select id="policy"></select></label></div>
+<div id="loss" class="view" hidden><section>
+<h2>Missed overpayments per batch</h2><p>Bars show the percentage of trials in each loss range, excluding review costs.</p>
+<div class="legend"><span><i class="ref"></i>Random review</span><span><i class="focus"></i><span id="compName"></span></span></div>
+<div id="hist"></div>
+<div class="tiles" id="lossMetrics"></div>
+<p id="lossNote"></p>
+<details><summary>View exact bin counts</summary><div class="scroll"><table><thead><tr><th>Loss interval</th><th>Random</th><th>Selected</th></tr></thead><tbody id="bins"></tbody></table></div></details>
+</section></div>
+<div id="fees" class="view" hidden><section>
+<h2>How much could the review system cost?</h2>
+<p>Break-even is the extra fee that would use up the selected policy’s average savings over random review.</p>
+<div class="tiles" id="limits"></div>
+<label for="fee">Proposed fee per 500 invoices ($)<input id="fee" type="number" min="0" max="100000000" step="0.01" value="500"></label>
+<div class="insight" id="verdict" aria-live="polite"></div>
+<div id="ledger"></div>
+<p id="feeNote"></p>
+</section></div>
+<div id="overview" class="view">
 <section><h2>Average cost per 500 invoices</h2>
-<p>Risk ranking uses the same review count as random selection in every trial.</p>
+<p>Risk ranking matches random review volume. Sorikano flags use rates from fictional test pairs and can change the workload.</p>
 <div class="legend"><span><i class="labor"></i>Review labor</span><span><i class="loss"></i>Missed overpayments</span></div>
 <div id="bars"></div></section>
 <section><h2>Review workload and exposure</h2>
 <div class="scroll"><table><thead><tr><th>Policy</th><th>Avg. reviews</th><th>Detected</th><th>Avg. missed</th><th>P95 missed</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p>Detected is the share of overpayments caught. P95 shows the missed amount at the 95th percentile across batches.</p></section>
-<details><summary>How the model works</summary><p>Inspired by Sorikano’s invoice and purchase order workflow. All outcomes depend on hypothetical assumptions. Actual Sorikano performance has not been measured here.</p>
+</div><details><summary>How the model works</summary><p>Inspired by Sorikano’s invoice and purchase order workflow. All outcomes depend on hypothetical assumptions. The Sorikano policy uses measured flag rates on fictional structured pairs. All dollar outcomes are simulations.</p>
 <p>Scores follow Beta(s, 2) for discrepancies and Beta(2, s) for clean invoices, where s is score strength. A cutoff reviews all scores at or above it. Purchase order amounts are lognormal with an $800 median and log-scale spread of 0.85. Overpayments range from 1% to 35% with a 10% mode.</p>
 <p>Paired savings subtract ranked cost from random cost in each trial. The approximate 95% confidence interval describes sampling error in the mean under these assumptions.</p></details>
 </div></div></main>
+<script src="./reference.js?v=2"></script>
+<script src="./analysis.js?v=2"></script>
 <script>
-const sample = {
-  "assumptions": {
-    "trials": 1000,
-    "invoices": 500,
-    "seed": 42,
-    "discrepancy_rate": 0.05,
-    "review_probability": 0.2,
-    "reviewer_accuracy": 0.9,
-    "review_cost": 6.0,
-    "median_invoice": 800.0,
-    "invoice_sigma": 0.85,
-    "score_shape": 5.0,
-    "risk_threshold": 0.65,
-    "loss_limit": 1000.0
-  },
-  "policies": [
-    {
-      "policy": "random_review",
-      "mode": "random",
-      "threshold": null,
-      "mean_reviews": 99.903,
-      "review_rate": 0.199806,
-      "issue_recall": 0.18449250721600569,
-      "clean_review_rate": 0.19953908605061205,
-      "mean_gross_overpayment": 4455.902323602359,
-      "mean_prevented_overpayment": 828.0152300666646,
-      "mean_missed_overpayment": 3627.8870935356945,
-      "p95_missed_overpayment": 5805.769804805515,
-      "probability_missed_above_limit": 0.998,
-      "mean_review_cost": 599.418,
-      "mean_total_cost": 4227.305093535694,
-      "paired_savings_vs_random": {
-        "mean": 0.0,
-        "ci95_low": 0.0,
-        "ci95_high": 0.0
-      }
-    },
-    {
-      "policy": "full_review",
-      "mode": "full",
-      "threshold": null,
-      "mean_reviews": 500.0,
-      "review_rate": 1.0,
-      "issue_recall": 0.8993317781028825,
-      "clean_review_rate": 1.0,
-      "mean_gross_overpayment": 4455.902323602359,
-      "mean_prevented_overpayment": 4025.524643080752,
-      "mean_missed_overpayment": 430.37768052160675,
-      "p95_missed_overpayment": 1210.697660760087,
-      "probability_missed_above_limit": 0.079,
-      "mean_review_cost": 3000.0,
-      "mean_total_cost": 3430.377680521607,
-      "paired_savings_vs_random": {
-        "mean": 796.9274130140875,
-        "ci95_low": 723.9156482209704,
-        "ci95_high": 869.9391778072046
-      }
-    },
-    {
-      "policy": "risk_matched_workload",
-      "mode": "rank",
-      "threshold": null,
-      "mean_reviews": 99.903,
-      "review_rate": 0.199806,
-      "issue_recall": 0.8338144003795817,
-      "clean_review_rate": 0.16105234996597917,
-      "mean_gross_overpayment": 4455.902323602359,
-      "mean_prevented_overpayment": 3743.296563363697,
-      "mean_missed_overpayment": 712.605760238662,
-      "p95_missed_overpayment": 1793.802543371032,
-      "probability_missed_above_limit": 0.236,
-      "mean_review_cost": 599.418,
-      "mean_total_cost": 1312.0237602386621,
-      "paired_savings_vs_random": {
-        "mean": 2915.2813332970322,
-        "ci95_low": 2844.347440417268,
-        "ci95_high": 2986.2152261767965
-      }
-    },
-    {
-      "policy": "risk_0.35",
-      "mode": "risk",
-      "threshold": 0.35,
-      "mean_reviews": 176.029,
-      "review_rate": 0.352058,
-      "issue_recall": 0.8788897236170969,
-      "clean_review_rate": 0.3187278943521189,
-      "mean_gross_overpayment": 4455.902323602359,
-      "mean_prevented_overpayment": 3935.011336766323,
-      "mean_missed_overpayment": 520.8909868360356,
-      "p95_missed_overpayment": 1424.6907150923646,
-      "probability_missed_above_limit": 0.123,
-      "mean_review_cost": 1056.174,
-      "mean_total_cost": 1577.0649868360356,
-      "paired_savings_vs_random": {
-        "mean": 2650.2401066996586,
-        "ci95_low": 2578.8223982455443,
-        "ci95_high": 2721.657815153773
-      }
-    },
-    {
-      "policy": "risk_0.45",
-      "mode": "risk",
-      "threshold": 0.45,
-      "mean_reviews": 101.153,
-      "review_rate": 0.202306,
-      "issue_recall": 0.83662172314262,
-      "clean_review_rate": 0.16350859157926223,
-      "mean_gross_overpayment": 4455.902323602359,
-      "mean_prevented_overpayment": 3753.5438549701853,
-      "mean_missed_overpayment": 702.358468632174,
-      "p95_missed_overpayment": 1776.3978258019597,
-      "probability_missed_above_limit": 0.226,
-      "mean_review_cost": 606.918,
-      "mean_total_cost": 1309.2764686321739,
-      "paired_savings_vs_random": {
-        "mean": 2918.0286249035207,
-        "ci95_low": 2847.5465898229113,
-        "ci95_high": 2988.51065998413
-      }
-    },
-    {
-      "policy": "risk_0.55",
-      "mode": "risk",
-      "threshold": 0.55,
-      "mean_reviews": 53.906,
-      "review_rate": 0.107812,
-      "issue_recall": 0.7490411608872721,
-      "clean_review_rate": 0.0692087152339644,
-      "mean_gross_overpayment": 4455.902323602359,
-      "mean_prevented_overpayment": 3373.043604753767,
-      "mean_missed_overpayment": 1082.8587188485924,
-      "p95_missed_overpayment": 2283.7664032512544,
-      "probability_missed_above_limit": 0.481,
-      "mean_review_cost": 323.436,
-      "mean_total_cost": 1406.2947188485923,
-      "paired_savings_vs_random": {
-        "mean": 2821.0103746871023,
-        "ci95_low": 2752.796257609938,
-        "ci95_high": 2889.2244917642665
-      }
-    },
-    {
-      "policy": "risk_0.65",
-      "mode": "risk",
-      "threshold": 0.65,
-      "mean_reviews": 27.633,
-      "review_rate": 0.055266,
-      "issue_recall": 0.6111264876833656,
-      "clean_review_rate": 0.022087215536254843,
-      "mean_gross_overpayment": 4455.902323602359,
-      "mean_prevented_overpayment": 2748.585141258998,
-      "mean_missed_overpayment": 1707.3171823433604,
-      "p95_missed_overpayment": 3272.8524497980097,
-      "probability_missed_above_limit": 0.813,
-      "mean_review_cost": 165.798,
-      "mean_total_cost": 1873.1151823433604,
-      "paired_savings_vs_random": {
-        "mean": 2354.189911192334,
-        "ci95_low": 2290.430246749287,
-        "ci95_high": 2417.949575635381
-      }
-    },
-    {
-      "policy": "risk_0.75",
-      "mode": "risk",
-      "threshold": 0.75,
-      "mean_reviews": 13.852,
-      "review_rate": 0.027704,
-      "issue_recall": 0.4174212170337274,
-      "clean_review_rate": 0.004516451131114009,
-      "mean_gross_overpayment": 4455.902323602359,
-      "mean_prevented_overpayment": 1877.8096735733698,
-      "mean_missed_overpayment": 2578.092650028989,
-      "p95_missed_overpayment": 4396.697736000539,
-      "probability_missed_above_limit": 0.975,
-      "mean_review_cost": 83.112,
-      "mean_total_cost": 2661.204650028989,
-      "paired_savings_vs_random": {
-        "mean": 1566.1004435067052,
-        "ci95_low": 1510.3853983215831,
-        "ci95_high": 1621.8154886918273
-      }
-    },
-    {
-      "policy": "risk_0.85",
-      "mode": "risk",
-      "threshold": 0.85,
-      "mean_reviews": 5.792,
-      "review_rate": 0.011584,
-      "issue_recall": 0.19947807520461824,
-      "clean_review_rate": 0.0003960320954521612,
-      "mean_gross_overpayment": 4455.902323602359,
-      "mean_prevented_overpayment": 885.1185261398285,
-      "mean_missed_overpayment": 3570.7837974625304,
-      "p95_missed_overpayment": 5763.457891125311,
-      "probability_missed_above_limit": 0.999,
-      "mean_review_cost": 34.752,
-      "mean_total_cost": 3605.5357974625304,
-      "paired_savings_vs_random": {
-        "mean": 621.769296073164,
-        "ci95_low": 574.9119828771176,
-        "ci95_high": 668.6266092692105
-      }
-    }
-  ]
-}
-;
 const el = id => document.getElementById(id);
 const usd = n => n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
 const count = n => n.toLocaleString('en-US');
@@ -308,15 +189,15 @@ function refresh(){
 function display(data){
   current=data;
   const a=data.assumptions;
-  el('caption').textContent=count(a.trials)+' trials · '+count(a.invoices*a.trials)+' synthetic invoices · '+(a.discrepancy_rate*100).toFixed(1)+'% discrepancy rate · $'+a.review_cost.toFixed(2)+' per review · Score strength '+a.score_shape;
-  const ordered=['random','rank','full','risk'].flatMap(m=>data.policies.filter(p=>p.mode===m));
+  el('caption').textContent=count(a.trials)+' trials · '+count(a.invoices*a.trials)+' synthetic invoices · '+(a.discrepancy_rate*100).toFixed(1)+'% overpayment rate · $'+a.review_cost.toFixed(2)+' per review · Score strength '+a.score_shape;
+  const ordered=['random','rank','benchmark','full','risk'].flatMap(m=>data.policies.filter(p=>p.mode===m));
   const [base,rank]=ordered;
   const savings=rank.paired_savings_vs_random;
   const card=(name,value,detail)=>'<article><small>'+name+'</small><strong>'+value+'</strong><small>'+detail+'</small></article>';
-  el('metrics').innerHTML=card('Savings vs. random review',usd(savings.mean),'95% CI '+usd(savings.ci95_low)+' to '+usd(savings.ci95_high))
+  el('metrics').innerHTML=card('Ranking vs. random review',usd(savings.mean),'95% CI '+usd(savings.ci95_low)+' to '+usd(savings.ci95_high))
     +card('Risk-ranked cost',usd(rank.mean_total_cost),usd(base.mean_total_cost)+' with random review')
     +card('Reviews per batch',rank.mean_reviews.toFixed(1),'Random and risk ranked');
-  const name=p=>({random:'Random',rank:'Risk ranked',full:'Full review',risk:'Cutoff ≥ '+p.threshold})[p.mode];
+  const name=policyName;
   const max=Math.max(1,...ordered.map(p=>p.mean_total_cost));
   el('bars').innerHTML=ordered.map(p=>`<div class="bar"><span>${name(p)}</span><div class="track">
     <div class="labor" title="Review labor ${usd(p.mean_review_cost)}" style="width:${100*p.mean_review_cost/max}%"></div>
@@ -326,39 +207,41 @@ function display(data){
     <td>${p.issue_recall===null?'N/A':(100*p.issue_recall).toFixed(1)+'%'}</td>
     <td>${usd(p.mean_missed_overpayment)}</td><td>${usd(p.p95_missed_overpayment)}</td></tr>`).join('');
   refresh();
+  updateAnalysis();
 }
 el('settings').oninput=refresh;
-el('defaults').onclick=()=>{el('settings').reset();display(sample)};
+el('defaults').onclick=()=>{el('settings').reset();el('fee').value='500';el('policy').value='risk_matched_workload';display(sample);showView('overview')};
 el('settings').onsubmit=async event=>{
   event.preventDefault();
   const values=inputs();
-  el('fields').disabled=true;
+  el('fields').disabled=el('apply').disabled=true;
   el('status').textContent='Running trials… Previous results remain visible.';
   let worker;
   try {
     const data=await new Promise((resolve,reject)=>{
-      worker=new Worker('./simulation.js');
+      worker=new Worker('./simulation.js?v=2');
       worker.onmessage=({data})=>{
         if(data.result) resolve(data.result);
         else el('status').textContent='Running '+count(data.done)+' of '+count(values.trials)+' trials…';
       };
       worker.onerror=reject;
-    worker.postMessage(values);
+    worker.postMessage({values,benchmark:sample.benchmark});
     });
     display(data);
   } catch(error) {
     el('status').textContent='Unable to run this simulation. Reload the page and try again. Previous results retained.';
   } finally {
     worker?.terminate();
-    el('fields').disabled=false;
+    el('fields').disabled=el('apply').disabled=false;
   }
 };
 el('save').onclick=()=>{
   const link=document.createElement('a');
-  link.href=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(exportAnalysis(),null,2)],{type:'application/json'}));
   link.download='invoice-risk-results.json';
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
+setupAnalysis();
 display(sample);
 </script></html>
