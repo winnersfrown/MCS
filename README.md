@@ -2,7 +2,7 @@
 
 A reproducible Python Monte Carlo research prototype inspired by **Sorikano**, an invoice and purchase-order reconciliation project. MCS investigates how prioritizing invoices by estimated overpayment risk could change accounts-payable review workload and financial exposure.
 
-**This is an independent synthetic experiment, not a benchmark of Sorikano's actual matching engine or realized business savings.** No customer data, credentials, document images, external APIs, or production code are used.
+**All financial outcomes are simulated.** The web dashboard also uses measured Sorikano discrepancy flags from 400 fictional, structured document pairs. No customer data or private matching code are included.
 
 ## Research question
 
@@ -12,7 +12,18 @@ Can a hypothetical risk score help an accounts-payable team identify more overpa
 
 The public dashboard runs the simulation in a browser worker. No installation is needed. Set score strength to 2 to see what happens when scores contain no predictive information.
 
-The deployed files are mirrored in `web/`. Run `python -m http.server 8000 --bind 127.0.0.1 --directory web` and open http://127.0.0.1:8000 to preview them. With Node.js and Python installed, run `python web/check.py` from the repository root to compare the browser engine with the Python model across five scenarios. GitHub Pages serves the static files at the root of the `gh-pages` branch. To publish updates, keep its `index.html` and `simulation.js` in sync with `web/` on `main`.
+The deployed files are mirrored in `web/`. Run `python -m http.server 8000 --bind 127.0.0.1 --directory web` and open http://127.0.0.1:8000 to preview them. With Node.js and Python installed, run `python web/check.py` from the repository root to compare the browser engine with the Python model across five scenarios. GitHub Pages serves the static files at the root of the `gh-pages` branch. To publish updates, keep its `index.html`, `analysis.js`, `reference.js` and `simulation.js` in sync with `web/` on `main`.
+
+## Research views on GitHub Pages
+
+The browser dashboard includes four additional analyses. [Read the methodology and reproduction instructions](research/README.md).
+
+- **Sorikano benchmark** compares 400 labeled invoice and purchase order pairs. The matcher flagged 200 differences, including 40 price decreases. The web simulation uses the conditional flag rates as a separate review policy.
+- **Sensitivity** explores 25 combinations of overpayment prevalence and risk score strength, with 300 trials per cell.
+- **Loss distribution** compares batch losses against random review and reports the chance of exceeding $1,000.
+- **Break-even** estimates the incremental fee that would absorb each policy’s modeled savings.
+
+The Python dashboard and CLI retain the original nine policies. Use the public link or serve `web/` locally for the expanded dashboard and JSON export.
 
 ## Launch the local Python dashboard
 
@@ -113,9 +124,9 @@ The no-signal interval includes zero. The apparent benefit depends on the assume
 
 ## Limitations and next steps
 
-- The engine generates amounts and hypothetical risk scores, not actual invoice/PO documents.
+- The Monte Carlo engine generates synthetic amounts and scores. The benchmark separately uses fictional structured documents.
 - Prevalence, severity, cost, reviewer performance, score distributions, and independence assumptions are illustrative and uncalibrated.
-- No vendor-level correlation, underpayments, duplicate payments, nonfinancial mismatches, review delays, software fees, or partial recovery are modeled.
+- No vendor-level correlation, underpayments, duplicate payments, nonfinancial mismatches, review delays, or partial recovery are modeled.
 - A useful follow-up would be to calibrate risk scores and discrepancy distributions using a properly anonymized or synthetic labeled evaluation set and assess generalization on held-out data.
 - Do not use the default output as evidence of real business impact or as a production payment-control system.
 

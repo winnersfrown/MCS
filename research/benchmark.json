@@ -1,0 +1,68 @@
+{
+  "cases": 400,
+  "discrepancy": {
+    "tp": 200,
+    "tn": 200,
+    "fp": 0,
+    "fn": 0
+  },
+  "overpayment": {
+    "tp": 160,
+    "tn": 200,
+    "fp": 40,
+    "fn": 0
+  },
+  "exactDelta": 400,
+  "byGroup": {
+    "Exact match": {
+      "count": 40,
+      "flags": 0,
+      "overpayments": 0
+    },
+    "Reordered lines": {
+      "count": 40,
+      "flags": 0,
+      "overpayments": 0
+    },
+    "SKU case": {
+      "count": 40,
+      "flags": 0,
+      "overpayments": 0
+    },
+    "Description punctuation": {
+      "count": 40,
+      "flags": 0,
+      "overpayments": 0
+    },
+    "SKU whitespace": {
+      "count": 40,
+      "flags": 0,
+      "overpayments": 0
+    },
+    "Lower price": {
+      "count": 40,
+      "flags": 40,
+      "overpayments": 0
+    },
+    "Higher price": {
+      "count": 40,
+      "flags": 40,
+      "overpayments": 40
+    },
+    "Extra units": {
+      "count": 40,
+      "flags": 40,
+      "overpayments": 40
+    },
+    "Higher tax": {
+      "count": 40,
+      "flags": 40,
+      "overpayments": 40
+    },
+    "Additional line": {
+      "count": 40,
+      "flags": 40,
+      "overpayments": 40
+    }
+  }
+}
