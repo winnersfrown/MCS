@@ -8,11 +8,11 @@ A reproducible Python Monte Carlo research prototype inspired by **Sorikano**, a
 
 Can a hypothetical risk score help an accounts-payable team identify more overpayments than random invoice review at the **same review workload**? How sensitive is the result to the quality of that score?
 
-## [Launch the public dashboard](https://mcs-invoice-risk-lab.resilientfennel2.chatgpt.site)
+## [Launch the public dashboard](https://winnersfrown.github.io/MCS/)
 
 The public dashboard runs the simulation in a browser worker. No installation is needed. Set score strength to 2 to see what happens when scores contain no predictive information.
 
-The deployed files are mirrored in `web/`. Run `python -m http.server 8000 --bind 127.0.0.1 --directory web` and open http://127.0.0.1:8000 to preview them. With Node.js and Python installed, run `python web/check.py` from the repository root to compare the browser engine with the Python model across five scenarios. The hosted version is published separately from GitHub.
+The deployed files are mirrored in `web/`. Run `python -m http.server 8000 --bind 127.0.0.1 --directory web` and open http://127.0.0.1:8000 to preview them. With Node.js and Python installed, run `python web/check.py` from the repository root to compare the browser engine with the Python model across five scenarios. GitHub Pages serves the static files at the root of the `gh-pages` branch. To publish updates, keep its `index.html` and `simulation.js` in sync with `web/` on `main`.
 
 ## Launch the local Python dashboard
 
